@@ -5,7 +5,7 @@
 | Tool | Version | Check |
 |------|---------|-------|
 | **Java** | 21 LTS (Eclipse Temurin recommended) | `java --version` → `21.x` |
-| **Gradle** | 8.x (via wrapper) | `./gradlew --version` → `8.x` |
+| **Gradle** | 9.x (via wrapper) | `./gradlew --version` → `9.x` |
 | **Docker** | 24.x+ | `docker --version` |
 | **Docker Compose** | 2.x (plugin) | `docker compose version` |
 | **Git** | 2.x+ | `git --version` |
@@ -85,7 +85,7 @@ emitter-adaptor/
 ```kotlin
 plugins {
     java
-    id("org.springframework.boot") version "3.4.1"
+    id("org.springframework.boot") version "4.0.10"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -102,16 +102,16 @@ repositories {
     mavenCentral()
 }
 
-val hapiFhirVersion = "7.4.0"
+val hapiFhirVersion = "9.0.0"
 
 dependencies {
     // Spring Boot Starters
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
-    // Spring Retry
-    implementation("org.springframework.retry:spring-retry")
+    // Spring Retry (Spring Boot 4 no longer manages its version)
+    implementation("org.springframework.retry:spring-retry:2.0.13")
     implementation("org.springframework:spring-aspects")
 
     // HAPI FHIR
@@ -127,7 +127,11 @@ dependencies {
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.wiremock:wiremock-standalone:3.9.2")
+    // Spring Boot 4 splits test support into modules: MockMvc and TestRestTemplate need their own.
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-resttestclient")
+    testImplementation("org.springframework.boot:spring-boot-restclient")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -155,6 +159,8 @@ server:
 spring:
   application:
     name: cce-emitter-adaptor
+  jackson:
+    use-jackson2-defaults: true   # Jackson 3 with Jackson 2 defaults: JSON stays the same
   profiles:
     active: dev
 
@@ -214,7 +220,7 @@ management:
       probes:
         enabled: true
     prometheus:
-      enabled: true
+      access: unrestricted
   health:
     livenessState:
       enabled: true

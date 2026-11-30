@@ -4,7 +4,7 @@
 
 This guide explains how to build a new **emitter adaptor** for the **Care Coordination Engine (CCE)** platform — a service that receives clinical events from a source system (EMR, lab system, CHW app, etc.), transforms them into **CloudEvents v1.0** envelopes, and forwards them through the **CCE Gateway Service** to the **CCE Collector Service**.
 
-The [openhim-cce-emitter-adaptor](https://github.com/openphc/openhim-cce-emitter-adaptor/tree/release-1.0.0) is the **reference implementation**: a Spring Boot 3.x service that adapts FHIR R4 payloads from EMR source systems. Your adaptor may use any language or framework, and any inbound integration style (middleware route, direct HTTP, polling, message queue) — **only the outbound contract to the CCE platform is fixed**.
+The [openhim-cce-emitter-adaptor](https://github.com/openphc/openhim-cce-emitter-adaptor/tree/release-1.0.0) is the **reference implementation**: a Spring Boot 4.x service that adapts FHIR R4 payloads from EMR source systems. Your adaptor may use any language or framework, and any inbound integration style (middleware route, direct HTTP, polling, message queue) — **only the outbound contract to the CCE platform is fixed**.
 
 **Reference repositories:**
 
@@ -412,7 +412,7 @@ Additional rules:
 
 ### Step 2 — Scaffold the service
 
-Any HTTP-capable stack works. The reference stack: Java 21 + Spring Boot 3.4.x + Gradle, HAPI FHIR 7.4.0 (FHIR parsing), Spring Retry, Micrometer/Prometheus. Keep the service **stateless** — no database.
+Any HTTP-capable stack works. The reference stack: Java 21 + Spring Boot 4.0.x + Gradle 9, HAPI FHIR 9.0.0 (FHIR parsing), Jackson 3, Spring Retry, Micrometer/Prometheus. Keep the service **stateless** — no database.
 
 ### Step 3 — Implement source-side ingestion
 
