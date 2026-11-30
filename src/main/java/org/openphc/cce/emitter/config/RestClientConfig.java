@@ -79,7 +79,7 @@ public class RestClientConfig {
             return execution.execute(request, body);
         };
 
-        return newBuilder()
+        return newBuilder(jsonMapper)
                 .baseUrl(properties.url())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory)
@@ -104,14 +104,14 @@ public class RestClientConfig {
     public RestClient coreApiRestClient(OpenHimProperties properties) {
         SimpleClientHttpRequestFactory requestFactory = createTrustAllRequestFactory();
 
-        RestClient.Builder builder = newBuilder()
+        RestClient.Builder builder = newBuilder(jsonMapper)
                 .baseUrl(properties.core().apiUrl())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory);
 
         if (properties.core().isTokenAuth()) {
             log.info("OpenHIM Core API auth: token (challenge-response)");
-            RestClient authRestClient = newBuilder()
+            RestClient authRestClient = newBuilder(jsonMapper)
                     .baseUrl(properties.core().apiUrl())
                     .requestFactory(requestFactory)
                     .build();
@@ -133,11 +133,15 @@ public class RestClientConfig {
      * <p>On its own, {@code RestClient.builder()} builds a fresh Jackson 3 mapper with Jackson 3's
      * defaults (properties sorted alphabetically, a null for a primitive rejected, and so on). Using
      * Boot's mapper keeps the JSON we send and read the same as before the move to Jackson 3.
+     *
+     * <p>{@code registerDefaults()} is needed: without it only the JSON converter is registered, and a
+     * {@code String} body would be sent as a quoted JSON string. {@code withJsonConverter} (not
+     * {@code addCustomConverter}) keeps the String converter ahead of the JSON one.
      */
-    private RestClient.Builder newBuilder() {
+    static RestClient.Builder newBuilder(JsonMapper jsonMapper) {
         return RestClient.builder()
-                .configureMessageConverters(converters ->
-                        converters.withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper)));
+                .configureMessageConverters(converters -> converters.registerDefaults()
+                        .withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper)));
     }
 
     /**
