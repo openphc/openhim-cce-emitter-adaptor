@@ -1,7 +1,8 @@
 package org.openphc.cce.emitter.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import org.openphc.cce.emitter.config.CollectorProperties;
 import org.slf4j.Logger;
@@ -97,7 +98,9 @@ public class CollectorTokenService {
 
             return cachedToken;
 
-        } catch (IOException | InterruptedException ex) {
+        } catch (IOException | InterruptedException | JacksonException ex) {
+            // JacksonException is unchecked in Jackson 3 and no longer an IOException: a bad token body
+            // must still end up as a CollectorTokenException.
             if (ex instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }

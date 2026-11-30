@@ -1,7 +1,8 @@
 package org.openphc.cce.emitter.adaptor;
 
+import tools.jackson.databind.json.JsonMapper;
 import ca.uhn.fhir.context.FhirContext;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -66,7 +67,7 @@ class SourceAdaptorServiceTest {
         FhirContext fhirContext = FhirContext.forR4();
         FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
         FacilityIdExtractor facilityIdExtractor = new FacilityIdExtractor();
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         EventIdGenerator idGenerator = new EventIdGenerator();
         CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -176,7 +177,7 @@ class SourceAdaptorServiceTest {
         void setUp() {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
             EventIdGenerator idGenerator = new EventIdGenerator();
             CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -222,7 +223,7 @@ class SourceAdaptorServiceTest {
         void emptySourcesConfig_returnsEmpty() {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
             EventIdGenerator idGenerator = new EventIdGenerator();
             CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -325,7 +326,7 @@ class SourceAdaptorServiceTest {
             CloudEventDto event = service.adapt(request).get(0);
 
             assertThat(event.getData()).isNotNull();
-            assertThat(event.getData().get("resourceType").asText()).isEqualTo("Encounter");
+            assertThat(event.getData().get("resourceType").asString()).isEqualTo("Encounter");
         }
     }
 
@@ -367,8 +368,8 @@ class SourceAdaptorServiceTest {
 
             CloudEventDto event = service.adapt(request).get(0);
 
-            assertThat(event.getData().get("resourceType").asText()).isEqualTo("Observation");
-            assertThat(event.getData().get("id").asText()).isEqualTo("obs-lab-hb-001");
+            assertThat(event.getData().get("resourceType").asString()).isEqualTo("Observation");
+            assertThat(event.getData().get("id").asString()).isEqualTo("obs-lab-hb-001");
         }
     }
 
@@ -656,7 +657,7 @@ class SourceAdaptorServiceTest {
         private SourceAdaptorService buildServiceWithFilter(FacilityFilter filter) {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser parser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
             CloudEventEnvelopeBuilder envelopeBuilder =
                     new CloudEventEnvelopeBuilder(new EventIdGenerator(), objectMapper, testRedactor());
             EmitterProperties props = new EmitterProperties(

@@ -59,7 +59,8 @@ management:
       probes:
         enabled: true
     prometheus:
-      enabled: true
+      # Spring Boot 4 removed management.endpoint.<id>.enabled; "access" replaces it.
+      access: unrestricted
   health:
     livenessState:
       enabled: true

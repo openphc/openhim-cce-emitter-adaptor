@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -117,7 +117,7 @@ class RetryIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("X-OpenHIM-ClientID", "ebuzima-emr-client")
                         .content(encounterJson))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableContent());
 
         // Verify Collector was called exactly once — no retries
         collectorMock.verify(1, postRequestedFor(urlEqualTo("/v1/events")));

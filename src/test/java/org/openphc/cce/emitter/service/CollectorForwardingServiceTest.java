@@ -178,7 +178,7 @@ class CollectorForwardingServiceTest {
             stubRestClientChain();
             when(requestBodySpec.retrieve()).thenThrow(
                     HttpClientErrorException.create(
-                            HttpStatus.UNPROCESSABLE_ENTITY,
+                            HttpStatus.UNPROCESSABLE_CONTENT,
                             "Unprocessable",
                             HttpHeaders.EMPTY,
                             "{}".getBytes(StandardCharsets.UTF_8),
