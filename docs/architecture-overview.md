@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Spring Boot 3.x** application. It is configurable for different source systems — currently configured for **eBUZIMA EMR**. It is responsible for:
+The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Spring Boot 4.x** application. It is configurable for different source systems — currently configured for **eBUZIMA EMR**. It is responsible for:
 
 1. **Receiving** FHIR R4 resource payloads routed via OpenHIM Core (secondary route — not on the primary path)
 2. **Parsing** the FHIR resource using HAPI FHIR (individual resources only — Bundle processing is out of scope for v1.0)
@@ -31,7 +31,7 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │           ★ CCE Emitter Adaptor (this service) ★             │
-│   Spring Boot 3.4.x + HAPI FHIR 7.4.0                       │
+│   Spring Boot 4.0.x + HAPI FHIR 9.0.0                       │
 │                                                              │
 │  1. @RestController receives FHIR resource via POST /inbound │
 │  2. Parse FHIR resource (ignore if Bundle)                    │
@@ -77,17 +77,17 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
 | Concern | Technology | Version |
 |---------|------------|---------|
 | Language | Java | 21 (LTS) |
-| Framework | Spring Boot | 3.4.x |
-| Build tool | Gradle (Kotlin DSL) | 8.x |
+| Framework | Spring Boot | 4.0.x |
+| Build tool | Gradle (Kotlin DSL) | 9.x |
 | HTTP server | Embedded Tomcat | (via Spring Boot) |
 | REST endpoints | Spring Web (`@RestController`) | |
-| HTTP client | Spring `RestClient` | (Spring 6.1+) |
-| FHIR library | HAPI FHIR | 7.4.0 |
-| JSON | Jackson | (via Spring Boot) |
-| Retry | Spring Retry | |
+| HTTP client | Spring `RestClient` | (Spring Framework 7) |
+| FHIR library | HAPI FHIR | 9.0.0 |
+| JSON | Jackson 3 | (via Spring Boot; Jackson 2 defaults kept) |
+| Retry | Spring Retry | 2.0.x |
 | Health & metrics | Spring Boot Actuator + Micrometer + Prometheus | |
 | Configuration | `application.yml` + `@ConfigurationProperties` | |
-| Testing | JUnit 5, Spring Boot Test, WireMock | |
+| Testing | JUnit 6, Spring Boot Test, WireMock | |
 
 ## 5. OpenHIM Mediator Integration
 
@@ -385,13 +385,13 @@ Registered in `InboundEventService` and `CollectorForwardingService` via constru
 
 ### Prometheus
 
-Spring Boot 3.4.x requires explicit Prometheus enablement in `application.yml`:
+Spring Boot 4 turns the Prometheus endpoint on with these settings in `application.yml`:
 
 ```yaml
 management:
   endpoint:
     prometheus:
-      enabled: true
+      access: unrestricted
   prometheus:
     metrics:
       export:
