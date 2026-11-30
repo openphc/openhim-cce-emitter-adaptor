@@ -1,6 +1,7 @@
 package org.openphc.cce.emitter.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -49,7 +50,7 @@ class InboundEventControllerTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
+        objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
         MediatorProperties mediatorProperties = new MediatorProperties(
                 "urn:mediator:cce-emitter-adaptor", "1.0.0", "CCE Emitter Adaptor", null);
@@ -225,7 +226,7 @@ class InboundEventControllerTest {
             mockMvc.perform(post(INBOUND_PATH)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(ENCOUNTER_JSON))
-                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.error.code", is("COLLECTOR_CLIENT_ERROR")));
         }
     }

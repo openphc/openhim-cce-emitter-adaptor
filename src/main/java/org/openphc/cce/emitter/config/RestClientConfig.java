@@ -22,7 +22,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestClient;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Configures {@link RestClient} beans for outbound HTTP communication.
@@ -39,6 +42,15 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     private static final Logger log = LoggerFactory.getLogger(RestClientConfig.class);
+
+    private final JsonMapper jsonMapper;
+
+    /**
+     * @param jsonMapper Spring Boot's JSON mapper (Jackson 2 defaults, see {@code spring.jackson.use-jackson2-defaults})
+     */
+    public RestClientConfig(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
+    }
 
     /**
      * Creates a {@link RestClient} for forwarding CloudEvents to the CCE Collector.
@@ -70,7 +82,7 @@ public class RestClientConfig {
             return execution.execute(request, body);
         };
 
-        return RestClient.builder()
+        return newBuilder(jsonMapper)
                 .baseUrl(properties.url())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory)
@@ -95,14 +107,14 @@ public class RestClientConfig {
     public RestClient coreApiRestClient(OpenHimProperties properties) {
         SimpleClientHttpRequestFactory requestFactory = createTrustAllRequestFactory();
 
-        RestClient.Builder builder = RestClient.builder()
+        RestClient.Builder builder = newBuilder(jsonMapper)
                 .baseUrl(properties.core().apiUrl())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory);
 
         if (properties.core().isTokenAuth()) {
             log.info("OpenHIM Core API auth: token (challenge-response)");
-            RestClient authRestClient = RestClient.builder()
+            RestClient authRestClient = newBuilder(jsonMapper)
                     .baseUrl(properties.core().apiUrl())
                     .requestFactory(requestFactory)
                     .build();
@@ -130,7 +142,7 @@ public class RestClientConfig {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofMillis(properties.onix().timeout()));
         requestFactory.setReadTimeout(Duration.ofMillis(properties.onix().timeout()));
-        return RestClient.builder().requestFactory(requestFactory).build();
+        return newBuilder(jsonMapper).requestFactory(requestFactory).build();
     }
 
     /**
@@ -147,11 +159,28 @@ public class RestClientConfig {
         requestFactory.setReadTimeout(Duration.ofMillis(properties.openhimChannel().timeout()));
         String password = properties.openhimChannel().password() != null ? properties.openhimChannel().password() : "";
         String credentials = properties.openhimChannel().username() + ":" + password;
-        return RestClient.builder()
+        return newBuilder(jsonMapper)
                 .requestFactory(requestFactory)
                 .defaultHeader("Authorization",
                         "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
                 .build();
+    }
+
+    /**
+     * A {@link RestClient.Builder} whose JSON converter uses Spring Boot's mapper.
+     *
+     * <p>On its own, {@code RestClient.builder()} builds a fresh Jackson 3 mapper with Jackson 3's
+     * defaults (properties sorted alphabetically, a null for a primitive rejected, and so on). Using
+     * Boot's mapper keeps the JSON we send and read the same as before the move to Jackson 3.
+     *
+     * <p>{@code registerDefaults()} is needed: without it only the JSON converter is registered, and a
+     * {@code String} body would be sent as a quoted JSON string. {@code withJsonConverter} (not
+     * {@code addCustomConverter}) keeps the String converter ahead of the JSON one.
+     */
+    static RestClient.Builder newBuilder(JsonMapper jsonMapper) {
+        return RestClient.builder()
+                .configureMessageConverters(converters -> converters.registerDefaults()
+                        .withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper)));
     }
 
     /**

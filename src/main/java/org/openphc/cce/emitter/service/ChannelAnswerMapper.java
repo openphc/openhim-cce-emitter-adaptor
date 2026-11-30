@@ -1,7 +1,7 @@
 package org.openphc.cce.emitter.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.openphc.cce.emitter.model.beckn.BecknAnswer;
 import org.openphc.cce.emitter.model.beckn.ErrorCodes;
@@ -45,8 +45,8 @@ public final class ChannelAnswerMapper {
         JsonNode body = parse(answer.body());
 
         if (status >= 200 && status < 300) {
-            String bodyStatus = body != null ? body.path("status").asText("") : "";
-            String message = body != null ? body.path("message").asText("") : "";
+            String bodyStatus = body != null ? body.path("status").asString("") : "";
+            String message = body != null ? body.path("message").asString("") : "";
             if ("ignored".equals(bodyStatus) || "skipped".equals(bodyStatus)) {
                 return refused(bodyStatus + ": " + (message.isBlank() ? "the event was not forwarded" : message));
             }
@@ -61,8 +61,8 @@ public final class ChannelAnswerMapper {
         }
 
         if (status >= 400) {
-            String code = body != null ? body.path("error").path("code").asText("") : "";
-            String message = body != null ? body.path("error").path("message").asText("") : "";
+            String code = body != null ? body.path("error").path("code").asString("") : "";
+            String message = body != null ? body.path("error").path("message").asString("") : "";
             if (code.isBlank()) {
                 // No pipeline error body: OpenHIM itself refused (client auth, no channel matched)
                 return hieError("OpenHIM answered HTTP " + status + snippet(answer.body()));
@@ -112,8 +112,8 @@ public final class ChannelAnswerMapper {
     }
 
     private static String errorText(JsonNode body, String raw) {
-        String code = body != null ? body.path("error").path("code").asText("") : "";
-        String message = body != null ? body.path("error").path("message").asText("") : "";
+        String code = body != null ? body.path("error").path("code").asString("") : "";
+        String message = body != null ? body.path("error").path("message").asString("") : "";
         if (!code.isBlank()) {
             return " " + code + (message.isBlank() ? "" : ": " + message);
         }

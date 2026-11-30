@@ -1,12 +1,13 @@
 package org.openphc.cce.emitter.service;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openphc.cce.emitter.beckn.BecknTestSupport.*;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import org.openphc.cce.emitter.model.beckn.CoordinationEvent;
 /** The sygnal/event/report to CCE (spec §5.3) and the Ack/Nack bodies (§3.3). */
 class BecknMessageFactoryTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
     private final BecknProperties props = properties(true, "cce-beckn-endpoint", List.of(openmrsSubscriber()));
     private final BecknMessageFactory factory = new BecknMessageFactory(mapper, props);
 
@@ -31,17 +32,17 @@ class BecknMessageFactoryTest {
     void reportToCce() throws Exception {
         JsonNode r = factory.eventReport("txn-1", "msg-1", event("0002", "Kicukiro HC", "src-1"));
 
-        assertThat(r.fieldNames()).toIterable().containsExactly("context", "message");
+        assertThat(r.propertyNames()).containsExactly("context", "message");
         JsonNode c = r.path("context");
-        assertThat(c.path("version").asText()).isEqualTo("2.0.0");
-        assertThat(c.path("action").asText()).isEqualTo("sygnal/event/report");
-        assertThat(c.path("networkId").asText()).isEqualTo(NETWORK_ID);
-        assertThat(c.path("senderId").asText()).isEqualTo(SELF_ID);
-        assertThat(c.path("receiverId").asText()).isEqualTo(CCE_ID);
-        assertThat(c.path("receiverUri").asText()).isEqualTo(CCE_URI);
-        assertThat(c.path("transactionId").asText()).isEqualTo("txn-1");
-        assertThat(c.path("messageId").asText()).isEqualTo("msg-1");
-        assertThat(c.path("timestamp").asText()).isNotBlank();
+        assertThat(c.path("version").asString()).isEqualTo("2.0.0");
+        assertThat(c.path("action").asString()).isEqualTo("sygnal/event/report");
+        assertThat(c.path("networkId").asString()).isEqualTo(NETWORK_ID);
+        assertThat(c.path("senderId").asString()).isEqualTo(SELF_ID);
+        assertThat(c.path("receiverId").asString()).isEqualTo(CCE_ID);
+        assertThat(c.path("receiverUri").asString()).isEqualTo(CCE_URI);
+        assertThat(c.path("transactionId").asString()).isEqualTo("txn-1");
+        assertThat(c.path("messageId").asString()).isEqualTo("msg-1");
+        assertThat(c.path("timestamp").asString()).isNotBlank();
         // Closed object: nothing else, in particular no Beckn bap/bpp fields
         assertThat(c.size()).isEqualTo(9);
 
@@ -81,7 +82,7 @@ class BecknMessageFactoryTest {
                         + "\"sourceEventId\":\"src-1\","
                         + "\"resource\":{\"resourceType\":\"Encounter\",\"id\":\"e1\"}}]}");
         JsonNode e = r.at("/message/events/0");
-        assertThat(e.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+        assertThat(e.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                 "granularity", "from", "occurredAt", "patientId", "fhirVersion", "facilityId", "facilityName",
                 "sourceEventId", "resource");
         assertThat(e.path("from").path("id")).isEqualTo(c.path("senderId"));
@@ -94,7 +95,7 @@ class BecknMessageFactoryTest {
     void optionalFieldsLeftOut() throws Exception {
         for (String blank : new String[] {null, "", "  "}) {
             JsonNode e = factory.eventReport("t", "m", event(blank, blank, blank)).at("/message/events/0");
-            assertThat(e.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+            assertThat(e.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                     "granularity", "from", "occurredAt", "patientId", "fhirVersion", "resource");
             assertThat(e.toString()).doesNotContain("null", "\"\"");
         }
@@ -106,9 +107,9 @@ class BecknMessageFactoryTest {
         JsonNode ack = mapper.valueToTree(BecknAck.ack(MESSAGE_ID));
         assertThat(ack.toString()).isEqualTo("{\"message\":{\"status\":\"ACK\",\"messageId\":\"" + MESSAGE_ID + "\"}}");
         JsonNode nack = mapper.valueToTree(BecknAck.nack(MESSAGE_ID, "NET_INTERNAL_ERROR", "text"));
-        assertThat(nack.path("message").path("status").asText()).isEqualTo("NACK");
-        assertThat(nack.path("message").path("messageId").asText()).isEqualTo(MESSAGE_ID);
-        assertThat(nack.path("message").path("error").path("code").asText()).isEqualTo("NET_INTERNAL_ERROR");
+        assertThat(nack.path("message").path("status").asString()).isEqualTo("NACK");
+        assertThat(nack.path("message").path("messageId").asString()).isEqualTo(MESSAGE_ID);
+        assertThat(nack.path("message").path("error").path("code").asString()).isEqualTo("NET_INTERNAL_ERROR");
         // Not a UUID: a new one, as cce-beckn-service does
         assertThat(BecknAck.answerId("not-a-uuid")).isNotEqualTo("not-a-uuid").hasSize(36);
     }

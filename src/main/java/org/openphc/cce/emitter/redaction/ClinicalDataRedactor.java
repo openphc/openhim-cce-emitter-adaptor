@@ -1,7 +1,7 @@
 package org.openphc.cce.emitter.redaction;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -120,7 +120,7 @@ public class ClinicalDataRedactor {
         }
 
         ObjectNode resource = (ObjectNode) data;
-        String resourceType = resource.path("resourceType").asText("");
+        String resourceType = resource.path("resourceType").asString("");
 
         List<String> removed = new ArrayList<>();
         applyAll(allTypesPaths, resource, resourceType, removed);

@@ -1,5 +1,6 @@
 package org.openphc.cce.emitter.integration;
 
+import tools.jackson.databind.json.JsonMapper;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -25,7 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
@@ -35,8 +36,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The Sygnal role end to end, with {@code beckn.enabled=true}: both hops are
@@ -70,7 +71,7 @@ class BecknIntegrationTest {
     @LocalServerPort
     private int port;
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @BeforeAll
     static void start() {
@@ -203,20 +204,20 @@ class BecknIntegrationTest {
             assertThat(reports).hasSize(1);
             JsonNode r = reports.get(0);
             JsonNode c = r.path("context");
-            assertThat(c.path("version").asText()).isEqualTo("2.0.0");
-            assertThat(c.path("action").asText()).isEqualTo("sygnal/event/report");
-            assertThat(c.path("networkId").asText()).isEqualTo(NETWORK_ID);
-            assertThat(c.path("senderId").asText()).isEqualTo(SELF_ID);
-            assertThat(c.path("receiverId").asText()).isEqualTo(CCE_ID);
-            assertThat(c.path("receiverUri").asText()).isEqualTo(CCE_URI);
-            assertThat(c.path("transactionId").asText()).isNotEqualTo(OPENMRS_TXN).hasSize(36);
-            assertThat(c.path("messageId").asText()).isNotEqualTo(MESSAGE_ID).hasSize(36);
+            assertThat(c.path("version").asString()).isEqualTo("2.0.0");
+            assertThat(c.path("action").asString()).isEqualTo("sygnal/event/report");
+            assertThat(c.path("networkId").asString()).isEqualTo(NETWORK_ID);
+            assertThat(c.path("senderId").asString()).isEqualTo(SELF_ID);
+            assertThat(c.path("receiverId").asString()).isEqualTo(CCE_ID);
+            assertThat(c.path("receiverUri").asString()).isEqualTo(CCE_URI);
+            assertThat(c.path("transactionId").asString()).isNotEqualTo(OPENMRS_TXN).hasSize(36);
+            assertThat(c.path("messageId").asString()).isNotEqualTo(MESSAGE_ID).hasSize(36);
             assertThat(c.has("bapId") || c.has("bppId") || c.has("bapUri") || c.has("bppUri")).isFalse();
             assertThat(r.path("message").has("contract")).isFalse();
 
             // message.events = [ the extended sygnal:CoordinationEvent of profile v3.0 ]: these fields,
             // in this order, and no other. The id and occurredAt are the ones the HMIS sent; from is the HIE.
-            assertThat(r.path("message").fieldNames()).toIterable().containsExactly("events");
+            assertThat(r.path("message").propertyNames()).containsExactly("events");
             JsonNode events = r.at("/message/events");
             assertThat(events).hasSize(1);
             JsonNode e = events.get(0);
@@ -236,10 +237,10 @@ class BecknIntegrationTest {
                       "resource": %s
                     }
                     """.formatted(EVENT_ID, SELF_ID, OCCURRED_AT, SOURCE_EVENT_ID, ENCOUNTER)));
-            assertThat(e.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+            assertThat(e.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                     "granularity", "from", "occurredAt", "patientId", "fhirVersion", "facilityId", "sourceEventId",
                     "resource");
-            assertThat(e.path("from").fieldNames()).toIterable().containsExactly("id", "role");
+            assertThat(e.path("from").propertyNames()).containsExactly("id", "role");
             assertThat(e.path("revision").isInt()).isTrue();
             // Nothing of profile v1.0 (the bag) or v2.0 (cce:CceClinicalEvent with an @context), and no null
             assertThat(e.has("eventAttributes")).isFalse();
@@ -260,8 +261,8 @@ class BecknIntegrationTest {
                     .andExpect(jsonPath("$.message.status", is("ACK")));
             List<JsonNode> reports = reportsToCce();
             assertThat(reports).hasSize(2);
-            assertThat(reports.get(0).at("/message/events/0/id").asText()).isEqualTo(EVENT_ID);
-            assertThat(reports.get(1).at("/message/events/0/id").asText()).isEqualTo(EVENT_ID);
+            assertThat(reports.get(0).at("/message/events/0/id").asString()).isEqualTo(EVENT_ID);
+            assertThat(reports.get(1).at("/message/events/0/id").asString()).isEqualTo(EVENT_ID);
             assertThat(reports.get(0).at("/context/messageId"))
                     .isNotEqualTo(reports.get(1).at("/context/messageId"));
         }
@@ -455,7 +456,7 @@ class BecknIntegrationTest {
                     .andExpect(status().isAccepted())
                     .andExpect(jsonPath("$.message.status", is("ACK")));
             JsonNode sent = reportsToCce().get(0);
-            assertThat(sent.at("/message/events/0/id").asText()).isEqualTo(EVENT_ID);
+            assertThat(sent.at("/message/events/0/id").asString()).isEqualTo(EVENT_ID);
             assertThat(sent.toString()).doesNotContain("somethingNew", "@context");
         }
 
@@ -526,22 +527,22 @@ class BecknIntegrationTest {
             wm.verify(0, postRequestedFor(urlEqualTo("/v1/events")));
             // Without X-Sygnal-Event-Id the event id is derived from the source event id, as before
             JsonNode e = reportsToCce().get(0).at("/message/events/0");
-            assertThat(e.path("id").asText())
+            assertThat(e.path("id").asString())
                     .matches("[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}");
             // The same extended sygnal:CoordinationEvent; occurredAt is the time of receipt
-            assertThat(e.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+            assertThat(e.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                     "granularity", "from", "occurredAt", "patientId", "fhirVersion", "facilityId", "sourceEventId",
                     "resource");
-            assertThat(e.path("@type").asText()).isEqualTo("sygnal:CoordinationEvent");
+            assertThat(e.path("@type").asString()).isEqualTo("sygnal:CoordinationEvent");
             assertThat(e.path("revision").asInt()).isEqualTo(1);
-            assertThat(e.path("eventType").asText()).isEqualTo("DELIVERY_RECORDED");
-            assertThat(e.path("granularity").asText()).isEqualTo("INDIVIDUAL");
+            assertThat(e.path("eventType").asString()).isEqualTo("DELIVERY_RECORDED");
+            assertThat(e.path("granularity").asString()).isEqualTo("INDIVIDUAL");
             assertThat(e.path("from")).isEqualTo(mapper.readTree(
                     "{\"id\":\"" + SELF_ID + "\",\"role\":\"PROVIDER\"}"));
-            assertThat(e.path("occurredAt").asText()).isNotBlank();
-            assertThat(e.path("patientId").asText()).isEqualTo("1198503150001234");
-            assertThat(e.path("fhirVersion").asText()).isEqualTo("4.0.1");
-            assertThat(e.path("sourceEventId").asText()).isEqualTo(SOURCE_EVENT_ID);
+            assertThat(e.path("occurredAt").asString()).isNotBlank();
+            assertThat(e.path("patientId").asString()).isEqualTo("1198503150001234");
+            assertThat(e.path("fhirVersion").asString()).isEqualTo("4.0.1");
+            assertThat(e.path("sourceEventId").asString()).isEqualTo(SOURCE_EVENT_ID);
             assertThat(e.toString()).doesNotContain("@context", "eventAttributes", "CceClinicalEvent");
             onlyReportsWentToOnix(1);
         }

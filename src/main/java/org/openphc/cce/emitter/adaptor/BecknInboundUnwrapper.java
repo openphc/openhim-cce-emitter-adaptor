@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import org.openphc.cce.emitter.config.BecknProperties;
 import org.openphc.cce.emitter.exception.BecknNackException;
@@ -187,6 +187,6 @@ public class BecknInboundUnwrapper {
 
     private static String text(JsonNode node, String field) {
         JsonNode v = node.path(field);
-        return v.isValueNode() ? v.asText("") : "";
+        return v.isValueNode() ? v.asString("") : "";
     }
 }

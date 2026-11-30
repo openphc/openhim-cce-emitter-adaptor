@@ -1,7 +1,8 @@
 package org.openphc.cce.emitter.cloudevents;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +53,7 @@ class CloudEventEnvelopeBuilderTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
+        objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         EventIdGenerator idGenerator = new EventIdGenerator();
         builder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
     }
@@ -124,10 +125,10 @@ class CloudEventEnvelopeBuilderTest {
         CloudEventDto event = builder.build(FHIR_ENCOUNTER_JSON, "260225-0002-5501", "Encounter", meta);
 
         JsonNode data = event.getData();
-        assertThat(data.get("resourceType").asText()).isEqualTo("Encounter");
-        assertThat(data.get("id").asText()).isEqualTo("enc-001");
-        assertThat(data.get("status").asText()).isEqualTo("in-progress");
-        assertThat(data.get("subject").get("reference").asText()).isEqualTo("Patient/260225-0002-5501");
+        assertThat(data.get("resourceType").asString()).isEqualTo("Encounter");
+        assertThat(data.get("id").asString()).isEqualTo("enc-001");
+        assertThat(data.get("status").asString()).isEqualTo("in-progress");
+        assertThat(data.get("subject").get("reference").asString()).isEqualTo("Patient/260225-0002-5501");
     }
 
     // --- Deterministic ID with sourceEventId ---
