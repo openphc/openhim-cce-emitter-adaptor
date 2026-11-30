@@ -561,7 +561,7 @@ Expected: `202 Accepted` with `application/json+openhim` response.
 ./gradlew test
 ```
 
-Unit tests use JUnit 5 + Spring Boot Test. Located in `src/test/java/` mirroring the main package structure.
+Unit tests use JUnit 6 + Spring Boot Test. Located in `src/test/java/` mirroring the main package structure.
 
 ### Integration Tests
 
