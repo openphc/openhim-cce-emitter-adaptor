@@ -31,7 +31,7 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │           ★ CCE Emitter Adaptor (this service) ★             │
-│   Spring Boot 4.0.x + HAPI FHIR 9.0.0                       │
+│   Spring Boot 4.2.x + HAPI FHIR 9.0.0                       │
 │                                                              │
 │  1. @RestController receives FHIR resource via POST /inbound │
 │  2. Parse FHIR resource (ignore if Bundle)                    │
