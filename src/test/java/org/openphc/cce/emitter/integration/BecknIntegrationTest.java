@@ -71,7 +71,7 @@ class BecknIntegrationTest {
     @LocalServerPort
     private int port;
 
-    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
 
     @BeforeAll
     static void start() {

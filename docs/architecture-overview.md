@@ -83,11 +83,27 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
 | REST endpoints | Spring Web (`@RestController`) | |
 | HTTP client | Spring `RestClient` | (Spring Framework 7) |
 | FHIR library | HAPI FHIR | 9.0.0 |
-| JSON | Jackson 3 | (via Spring Boot; Jackson 2 defaults kept) |
+| JSON | Jackson 3, with Jackson 3's defaults (see the note below the table) | (via Spring Boot) |
 | Retry | Spring Retry | 2.0.x |
 | Health & metrics | Spring Boot Actuator + Micrometer + Prometheus | |
 | Configuration | `application.yml` + `@ConfigurationProperties` | |
 | Testing | JUnit 6, Spring Boot Test, WireMock | |
+
+**JSON uses Jackson 3's defaults.** What this means for the adaptor:
+
+- Jackson 3 sorts the fields of a plain Java class A-Z. Records, and classes with a constructor
+  for all fields (Lombok `@AllArgsConstructor`), keep the order of that constructor.
+  - The CloudEvent sent to the Collector keeps its order: `@JsonPropertyOrder` fixes it.
+    The FHIR resource inside `data` also keeps its own order.
+  - The Beckn `event_report` sent to onix keeps its order: it is built field by field, and the
+    `CoordinationEvent` inside it is fixed with `@JsonPropertyOrder`.
+  - The mediator registration sent to OpenHIM Core keeps its order.
+  - The OpenHIM response (`application/json+openhim`) changes a little: `x-mediator-urn` now comes
+    first, not last. Example: `{"x-mediator-urn":"…","status":"Successful","response":{…},"orchestrations":[…]}`.
+- A `null` for a number or true/false field is rejected when JSON is read. It does not become 0 or false.
+  In a record, a missing number field is rejected too. Example: a Keycloak token response
+  without `expires_in` now fails, and the adaptor reports a token error.
+- Extra content after the JSON is rejected when JSON is read.
 
 ## 5. OpenHIM Mediator Integration
 

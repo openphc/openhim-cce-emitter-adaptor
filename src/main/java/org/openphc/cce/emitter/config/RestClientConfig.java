@@ -46,7 +46,7 @@ public class RestClientConfig {
     private final JsonMapper jsonMapper;
 
     /**
-     * @param jsonMapper Spring Boot's JSON mapper (Jackson 2 defaults, see {@code spring.jackson.use-jackson2-defaults})
+     * @param jsonMapper Spring Boot's JSON mapper (Jackson 3's defaults)
      */
     public RestClientConfig(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
@@ -169,9 +169,14 @@ public class RestClientConfig {
     /**
      * A {@link RestClient.Builder} whose JSON converter uses Spring Boot's mapper.
      *
-     * <p>On its own, {@code RestClient.builder()} builds a fresh Jackson 3 mapper with Jackson 3's
-     * defaults (properties sorted alphabetically, a null for a primitive rejected, and so on). Using
-     * Boot's mapper keeps the JSON we send and read the same as before the move to Jackson 3.
+     * <p>Using Boot's mapper means the clients write and read JSON the same way as the rest of the
+     * service, with any {@code spring.jackson.*} settings applied. It uses Jackson 3's defaults:
+     * <ul>
+     *   <li>fields of a plain class are sorted A-Z (records, all-fields constructors and
+     *       {@code @JsonPropertyOrder} keep their order);</li>
+     *   <li>a {@code null} for a number or true/false field is rejected on read;</li>
+     *   <li>extra content after the JSON is rejected on read.</li>
+     * </ul>
      *
      * <p>{@code registerDefaults()} is needed: without it only the JSON converter is registered, and a
      * {@code String} body would be sent as a quoted JSON string. {@code withJsonConverter} (not

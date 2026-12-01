@@ -48,7 +48,7 @@ class InboundEventServiceTest {
 
     @BeforeEach
     void setUp() {
-        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        ObjectMapper objectMapper = JsonMapper.builder().build();
 
         MediatorProperties mediatorProperties = new MediatorProperties(
                 "urn:mediator:cce-emitter-adaptor", "1.0.0", "CCE Emitter Adaptor",

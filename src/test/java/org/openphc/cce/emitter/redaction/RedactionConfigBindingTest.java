@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RedactionConfigBindingTest {
 
     private static ClinicalDataRedactionProperties properties;
-    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     @BeforeAll
     static void bindRealApplicationYml() throws IOException {

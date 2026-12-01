@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 /** The channel answer → HMIS answer table of spec §3.3. */
 class ChannelAnswerMapperTest {
 
-    private final ChannelAnswerMapper mapper = new ChannelAnswerMapper(JsonMapper.builderWithJackson2Defaults().build());
+    private final ChannelAnswerMapper mapper = new ChannelAnswerMapper(JsonMapper.builder().build());
 
     private BecknAnswer map(int status, String body) {
         return mapper.map(HttpAnswer.of(status, "application/json", body));

@@ -14,7 +14,7 @@ import org.openphc.cce.emitter.model.beckn.HttpAnswer;
 /** CCE's answer to a sygnal/event/report, spec §5.4. */
 class CceAnswerMapperTest {
 
-    private final CceAnswerMapper mapper = new CceAnswerMapper(JsonMapper.builderWithJackson2Defaults().build());
+    private final CceAnswerMapper mapper = new CceAnswerMapper(JsonMapper.builder().build());
 
     private static String nack(String code, String text) {
         return "{\"message\":{\"status\":\"NACK\",\"messageId\":\"m\",\"error\":{\"code\":\"" + code

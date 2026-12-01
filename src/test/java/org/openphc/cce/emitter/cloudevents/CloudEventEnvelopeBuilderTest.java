@@ -53,7 +53,7 @@ class CloudEventEnvelopeBuilderTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        objectMapper = JsonMapper.builder().build();
         EventIdGenerator idGenerator = new EventIdGenerator();
         builder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
     }

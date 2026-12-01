@@ -18,7 +18,7 @@ import org.openphc.cce.emitter.model.beckn.CoordinationEvent;
 /** The sygnal/event/report to CCE (spec §5.3) and the Ack/Nack bodies (§3.3). */
 class BecknMessageFactoryTest {
 
-    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final BecknProperties props = properties(true, "cce-beckn-endpoint", List.of(openmrsSubscriber()));
     private final BecknMessageFactory factory = new BecknMessageFactory(mapper, props);
 

@@ -22,7 +22,7 @@ import org.springframework.http.HttpStatus;
 /** The checks of spec §3.1 and the headers of §3.2. */
 class BecknInboundUnwrapperTest {
 
-    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final BecknInboundUnwrapper unwrapper =
             new BecknInboundUnwrapper(properties(true, "cce-beckn-endpoint", List.of(openmrsSubscriber())));
 

@@ -30,7 +30,7 @@ class CollectorTokenServiceTest {
     private static final String TOKEN_JSON =
             "{\"access_token\":\"abc-123\",\"expires_in\":300,\"token_type\":\"Bearer\"}";
 
-    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private HttpClient httpClient;
 
     @BeforeEach

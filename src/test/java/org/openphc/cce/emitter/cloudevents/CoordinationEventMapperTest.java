@@ -18,7 +18,7 @@ import org.openphc.cce.emitter.model.beckn.CoordinationEvent;
 /** CloudEvent → the extended sygnal:CoordinationEvent of profile v3.0, spec §5.2. */
 class CoordinationEventMapperTest {
 
-    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final CoordinationEventMapper eventMapper =
             new CoordinationEventMapper(BecknTestSupport.properties(true, "c", List.of()));
 
