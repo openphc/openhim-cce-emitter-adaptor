@@ -33,9 +33,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    // Spring Boot 4 no longer manages the spring-retry version, so it is pinned here.
-    implementation("org.springframework.retry:spring-retry:2.0.13")
-    implementation("org.springframework:spring-aspects")
 
     // HAPI FHIR
     implementation("ca.uhn.hapi.fhir:hapi-fhir-base:$hapiFhirVersion")

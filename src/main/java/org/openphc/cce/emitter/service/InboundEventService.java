@@ -8,6 +8,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 
 import org.openphc.cce.emitter.adaptor.SourceAdaptorService;
 import org.openphc.cce.emitter.config.CollectorProperties;
+import org.openphc.cce.emitter.exception.CollectorClientException;
+import org.openphc.cce.emitter.exception.CollectorForwardingException;
 import org.openphc.cce.emitter.exception.FacilityFilterRejectedException;
 import org.openphc.cce.emitter.model.CloudEventDto;
 import org.openphc.cce.emitter.model.CollectorResponse;
@@ -110,7 +112,7 @@ public class InboundEventService {
             populateMdc(event);
             try {
                 String requestTimestamp = nowUtc();
-                CollectorResponse collectorResponse = collectorForwardingService.forward(event);
+                CollectorResponse collectorResponse = forwardToCollector(event);
                 TransformationResult result = TransformationResult.from(event, collectorResponse);
                 results.add(result);
                 orchestrations.add(buildOrchestration(event, collectorResponse, requestTimestamp));
@@ -140,6 +142,25 @@ public class InboundEventService {
             Counter.builder("cce.emitter.events.forwarded")
                     .tag("source", eventSource)
                     .register(meterRegistry).increment();
+        }
+    }
+
+    /**
+     * Sends one CloudEvent to the Collector. {@code forward} retries a 5xx or a network failure on
+     * its own. When it gives up, or fails in another way, the matching method of the forwarding
+     * service runs here. It logs, counts, and throws the exception the request fails with.
+     *
+     * <p>Example: the Collector answers 503 three times. {@code forward} throws "Collector
+     * returned 503", and {@code recover} turns it into "Collector forwarding failed after all
+     * retries: Collector returned 503".
+     */
+    private CollectorResponse forwardToCollector(CloudEventDto event) {
+        try {
+            return collectorForwardingService.forward(event);
+        } catch (CollectorForwardingException lastFailure) {
+            return collectorForwardingService.recover(lastFailure, event);
+        } catch (CollectorClientException clientError) {
+            return collectorForwardingService.recover(clientError, event);
         }
     }
 
