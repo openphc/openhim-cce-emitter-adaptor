@@ -7,6 +7,8 @@ import org.openphc.cce.emitter.config.BecknProperties;
 import org.openphc.cce.emitter.config.CollectorProperties;
 import org.openphc.cce.emitter.config.EmitterProperties;
 import org.openphc.cce.emitter.config.EmitterProperties.Output;
+import org.openphc.cce.emitter.exception.CollectorClientException;
+import org.openphc.cce.emitter.exception.CollectorForwardingException;
 import org.openphc.cce.emitter.model.CloudEventDto;
 import org.openphc.cce.emitter.model.CollectorResponse;
 import org.springframework.stereotype.Service;
@@ -59,7 +61,26 @@ public class EventForwardingRouter {
                             "Source '" + event.getSource() + "' has output: beckn but beckn.enabled is false"))
                     .forward(event);
         }
-        return collectorForwardingService.forward(event);
+        return forwardToCollector(event);
+    }
+
+    /**
+     * Sends one CloudEvent to the Collector. {@code forward} retries a 5xx or a network failure on
+     * its own. When it gives up, or fails in another way, the matching method of the forwarding
+     * service runs here. It logs, counts, and throws the exception the request fails with.
+     *
+     * <p>Example: the Collector answers 503 three times. {@code forward} throws "Collector
+     * returned 503", and {@code recover} turns it into "Collector forwarding failed after all
+     * retries: Collector returned 503".
+     */
+    private CollectorResponse forwardToCollector(CloudEventDto event) {
+        try {
+            return collectorForwardingService.forward(event);
+        } catch (CollectorForwardingException lastFailure) {
+            return collectorForwardingService.recover(lastFailure, event);
+        } catch (CollectorClientException clientError) {
+            return collectorForwardingService.recover(clientError, event);
+        }
     }
 
     /** The OpenHIM orchestration name of the output. */

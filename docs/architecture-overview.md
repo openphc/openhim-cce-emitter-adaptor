@@ -70,7 +70,7 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
 | **Open/Closed** | Additional sources added by configuration changes to `cce.emitter.sources` — no code changes needed |
 | **Idempotent Output** | Same source event always produces the same CloudEvents `id` — Collector handles dedup |
 | **Fail-Fast** | Invalid payloads rejected immediately with descriptive errors |
-| **Retry with Backoff** | Collector forwarding uses Spring Retry with exponential backoff on 5xx/timeout |
+| **Retry with Backoff** | Collector forwarding uses Spring Framework's `@Retryable` with exponential backoff on 5xx/timeout |
 
 ## 4. Technology Stack
 
@@ -84,7 +84,7 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
 | HTTP client | Spring `RestClient` | (Spring Framework 7) |
 | FHIR library | HAPI FHIR | 9.0.0 |
 | JSON | Jackson 3, with Jackson 3's defaults (see the note below the table) | (via Spring Boot) |
-| Retry | Spring Retry | 2.0.x |
+| Retry | Spring Framework `@Retryable` (built in, no extra library) | 7.1.x |
 | Health & metrics | Spring Boot Actuator + Micrometer + Prometheus | |
 | Configuration | `application.yml` + `@ConfigurationProperties` | |
 | Testing | JUnit 6, Spring Boot Test, WireMock | |
@@ -153,7 +153,7 @@ org.openphc.cce.emitter/
 ├── config/                                        # Spring configuration
 │   ├── FhirConfig.java                            #   @Bean FhirContext.forR4() singleton
 │   ├── RestClientConfig.java                      #   @Bean RestClient for Collector + OpenHIM Core
-│   ├── RetryConfig.java                           #   Spring Retry configuration
+│   ├── RetryConfig.java                           #   Turns on @Retryable (@EnableResilientMethods)
 │   ├── OpenHimProperties.java                     #   @ConfigurationProperties for openhim.* (core + heartbeat)
 │   ├── MediatorProperties.java                    #   @ConfigurationProperties for mediator.* (identity + endpoint)
 │   ├── CollectorProperties.java                   #   @ConfigurationProperties for cce.collector.*

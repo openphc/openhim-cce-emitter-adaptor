@@ -1,16 +1,15 @@
 package org.openphc.cce.emitter.config;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 
 /**
- * Enables Spring Retry support across the application.
+ * Turns on Spring Framework's own {@code @Retryable} support.
  *
- * <p>This allows {@code @Retryable} and {@code @Recover} annotations to be used
- * on service methods (e.g., {@code CollectorForwardingService}) for automatic
- * retry with exponential backoff on transient failures.
+ * <p>{@code CollectorForwardingService} uses it to retry a Collector call that failed for a
+ * passing reason (5xx, timeout), waiting longer before each new try.
  */
 @Configuration
-@EnableRetry
+@EnableResilientMethods
 public class RetryConfig {
 }
