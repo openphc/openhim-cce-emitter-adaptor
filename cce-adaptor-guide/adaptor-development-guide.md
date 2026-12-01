@@ -412,7 +412,7 @@ Additional rules:
 
 ### Step 2 — Scaffold the service
 
-Any HTTP-capable stack works. The reference stack: Java 21 + Spring Boot 4.0.x + Gradle 9, HAPI FHIR 9.0.0 (FHIR parsing), Jackson 3, Spring Retry, Micrometer/Prometheus. Keep the service **stateless** — no database.
+Any HTTP-capable stack works. The reference stack: Java 21 + Spring Boot 4.2.x + Gradle 9, HAPI FHIR 9.0.0 (FHIR parsing), Jackson 3, Spring Retry, Micrometer/Prometheus. Keep the service **stateless** — no database.
 
 ### Step 3 — Implement source-side ingestion
 
