@@ -17,7 +17,7 @@ On branch `sygnal-actions` the adaptor can also act as the HIE's Sygnal bridge t
 | Technology | Version | Purpose |
 |-----------|---------|---------|
 | Java | 21 LTS | Runtime |
-| Spring Boot | 4.0.x | Application framework |
+| Spring Boot | 4.2.x | Application framework |
 | Gradle | 9.x (Kotlin DSL) | Build tool |
 | HAPI FHIR | 9.0.0 | FHIR R4 parsing & construction |
 | Spring Retry | 2.0.x | Retry with exponential backoff |

@@ -77,7 +77,7 @@ The Emitter Adaptor is a generic **OpenHIM mediator** built as a standalone **Sp
 | Concern | Technology | Version |
 |---------|------------|---------|
 | Language | Java | 21 (LTS) |
-| Framework | Spring Boot | 4.0.x |
+| Framework | Spring Boot | 4.2.x |
 | Build tool | Gradle (Kotlin DSL) | 9.x |
 | HTTP server | Embedded Tomcat | (via Spring Boot) |
 | REST endpoints | Spring Web (`@RestController`) | |
