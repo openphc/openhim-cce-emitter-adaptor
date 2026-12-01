@@ -6,10 +6,6 @@ server:
 spring:
   application:
     name: cce-emitter-adaptor
-  jackson:
-    # Spring Boot 4 uses Jackson 3. Keep Jackson 2's defaults (property order, null handling, …)
-    # so the JSON this service sends and returns does not change.
-    use-jackson2-defaults: true
 
 # Mediator Identity & Endpoint
 mediator:

@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OpenHimResponseWrapperTest {
 
     private OpenHimResponseWrapper wrapper;
-    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     /** Helper to convert a Map to JsonNode for test convenience. */
     private JsonNode toNode(Map<String, ?> map) {

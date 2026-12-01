@@ -67,7 +67,7 @@ class SourceAdaptorServiceTest {
         FhirContext fhirContext = FhirContext.forR4();
         FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
         FacilityIdExtractor facilityIdExtractor = new FacilityIdExtractor();
-        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        ObjectMapper objectMapper = JsonMapper.builder().build();
         EventIdGenerator idGenerator = new EventIdGenerator();
         CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -177,7 +177,7 @@ class SourceAdaptorServiceTest {
         void setUp() {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             EventIdGenerator idGenerator = new EventIdGenerator();
             CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -223,7 +223,7 @@ class SourceAdaptorServiceTest {
         void emptySourcesConfig_returnsEmpty() {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser fhirResourceParser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             EventIdGenerator idGenerator = new EventIdGenerator();
             CloudEventEnvelopeBuilder envelopeBuilder = new CloudEventEnvelopeBuilder(idGenerator, objectMapper, testRedactor());
 
@@ -657,7 +657,7 @@ class SourceAdaptorServiceTest {
         private SourceAdaptorService buildServiceWithFilter(FacilityFilter filter) {
             FhirContext fhirContext = FhirContext.forR4();
             FhirResourceParser parser = new FhirResourceParser(fhirContext);
-            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             CloudEventEnvelopeBuilder envelopeBuilder =
                     new CloudEventEnvelopeBuilder(new EventIdGenerator(), objectMapper, testRedactor());
             EmitterProperties props = new EmitterProperties(

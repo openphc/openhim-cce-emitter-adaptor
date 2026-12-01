@@ -17,7 +17,7 @@ Clinical findings are **removed before the event is forwarded**: CCE records *th
 | Gradle | 9.x (Kotlin DSL) | Build tool |
 | HAPI FHIR | 9.0.0 | FHIR R4 parsing & construction |
 | Spring Retry | 2.0.x | Retry with exponential backoff |
-| Jackson | 3.x | JSON (keeps Jackson 2 defaults, so the JSON is unchanged) |
+| Jackson | 3.x | JSON, with Jackson 3's defaults (see [Architecture §4](docs/architecture-overview.md)) |
 | Micrometer + Prometheus | — | Metrics & monitoring |
 | WireMock | 3.13.x | Integration test stubs |
 

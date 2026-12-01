@@ -159,8 +159,6 @@ server:
 spring:
   application:
     name: cce-emitter-adaptor
-  jackson:
-    use-jackson2-defaults: true   # Jackson 3 with Jackson 2 defaults: JSON stays the same
   profiles:
     active: dev
 

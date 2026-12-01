@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  */
 class NestedPathRedactionTest {
 
-    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     private SimpleMeterRegistry registry = new SimpleMeterRegistry();
 

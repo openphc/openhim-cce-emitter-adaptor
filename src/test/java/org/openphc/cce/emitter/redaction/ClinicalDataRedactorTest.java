@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ClinicalDataRedactorTest {
 
-    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private ClinicalDataRedactor redactor;
 
     @BeforeEach
@@ -85,7 +85,7 @@ class ClinicalDataRedactorTest {
                 }
                 """;
 
-        private final ObjectMapper m = JsonMapper.builderWithJackson2Defaults().build();
+        private final ObjectMapper m = JsonMapper.builder().build();
         private final ClinicalDataRedactor r = new ClinicalDataRedactor(
                 new ClinicalDataRedactionProperties(true, null), new SimpleMeterRegistry());
 

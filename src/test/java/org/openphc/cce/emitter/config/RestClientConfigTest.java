@@ -16,18 +16,18 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The RestClients send and read the same JSON bytes as before the move to Jackson 3.
+ * The RestClients send a String body as it is, and an object body as Jackson 3 writes it.
  *
- * <p>A plain {@code RestClient.builder()} would use Jackson 3 defaults (properties sorted
- * alphabetically). A wrongly configured converter list would send a String body as a quoted
- * JSON string. These tests check the bytes WireMock receives.
+ * <p>A wrongly configured converter list would send a String body as a quoted JSON string.
+ * An object body is written by the given mapper, with Jackson 3's defaults: the fields of a
+ * plain class are sorted A-Z. These tests check the bytes WireMock receives.
  */
 class RestClientConfigTest {
 
     private static WireMockServer server;
 
     private final RestClient client = RestClientConfig
-            .newBuilder(JsonMapper.builderWithJackson2Defaults().build())
+            .newBuilder(JsonMapper.builder().build())
             .requestFactory(new SimpleClientHttpRequestFactory())
             .baseUrl("http://localhost:" + server.port())
             .build();
@@ -44,7 +44,7 @@ class RestClientConfigTest {
         server.stop();
     }
 
-    /** Fields declared out of alphabetical order, as in the real request bodies. */
+    /** Fields declared out of alphabetical order, to show that Jackson 3 sorts them. */
     public static class Body {
         public String zeta = "z";
         public String alpha = "a";
@@ -60,12 +60,12 @@ class RestClientConfigTest {
     }
 
     @Test
-    void objectBodyKeepsDeclaredPropertyOrder() {
+    void objectBodyFieldsAreSortedAToZ() {
         client.post().uri("/object").contentType(MediaType.APPLICATION_JSON)
                 .body(new Body()).retrieve().toBodilessEntity();
 
         assertThat(server.findAll(postRequestedFor(urlEqualTo("/object"))).get(0).getBodyAsString())
-                .isEqualTo("{\"zeta\":\"z\",\"alpha\":\"a\"}");
+                .isEqualTo("{\"alpha\":\"a\",\"zeta\":\"z\"}");
     }
 
     @Test
