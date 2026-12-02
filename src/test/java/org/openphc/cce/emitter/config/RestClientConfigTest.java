@@ -10,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-import tools.jackson.databind.json.JsonMapper;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,16 +17,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The RestClients send a String body as it is, and an object body as Jackson 3 writes it.
  *
- * <p>A wrongly configured converter list would send a String body as a quoted JSON string.
- * An object body is written by the given mapper, with Jackson 3's defaults: the fields of a
- * plain class are sorted A-Z. These tests check the bytes WireMock receives.
+ * <p>The clients are built with {@code RestClient.builder()}, as in {@link RestClientConfig}, with its
+ * default converters: a String body is sent as it is, and an object body is written with Jackson
+ * 3's defaults (the fields of a plain class are sorted A-Z). These tests check the bytes WireMock
+ * receives.
  */
 class RestClientConfigTest {
 
     private static WireMockServer server;
 
-    private final RestClient client = RestClientConfig
-            .newBuilder(JsonMapper.builder().build())
+    private final RestClient client = RestClient.builder()
             .requestFactory(new SimpleClientHttpRequestFactory())
             .baseUrl("http://localhost:" + server.port())
             .build();
