@@ -12,9 +12,7 @@ import org.openphc.cce.emitter.model.CollectorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Recover;
-import org.springframework.retry.annotation.Retryable;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -33,6 +31,10 @@ import java.net.SocketTimeoutException;
  *   <li>After all retries are exhausted, a {@link CollectorForwardingException} propagates</li>
  * </ul>
  *
+ * <p>When {@link #forward} gives up, it throws the last exception as it is. The caller then runs
+ * the matching {@code recover} method, which logs, counts, and throws
+ * the exception the caller reports.
+ *
  * <p>Collector response codes:
  * <ul>
  *   <li>202 Accepted — event accepted for processing</li>
@@ -45,6 +47,8 @@ import java.net.SocketTimeoutException;
 public class CollectorForwardingService {
 
     private static final Logger log = LoggerFactory.getLogger(CollectorForwardingService.class);
+
+    /** The message spring-retry gave a failure that no recover method matched. */
 
     private static final CollectorResponse DEFAULT_RESPONSE = new CollectorResponse(
             new CollectorResponse.DataPayload(null, "accepted", null, null), null);
@@ -79,19 +83,24 @@ public class CollectorForwardingService {
      *
      * <p>Retries on 5xx/timeout with exponential backoff. Does not retry on 4xx.
      *
+     * <p>{@code cce.collector.retry.max-attempts} counts every call, the first one included, so
+     * the number of retries is {@code max-attempts - 1}. The wait starts at {@code backoff-ms},
+     * doubles each time, and never goes above 30 seconds (the cap spring-retry used).
+     *
      * @param event the CloudEvent to forward
      * @return the Collector's response
-     * @throws CollectorForwardingException on retryable failures (5xx/timeout)
+     * @throws CollectorForwardingException the last failure once every retry is used up (5xx/timeout)
+     *         — pass it to {@link #recover(CollectorForwardingException, CloudEventDto)}
      * @throws CollectorClientException on non-retryable failures (4xx)
+     *         — pass it to {@link #recover(CollectorClientException, CloudEventDto)}
      */
     @Retryable(
-            retryFor = CollectorForwardingException.class,
-            noRetryFor = CollectorClientException.class,
-            maxAttemptsExpression = "${cce.collector.retry.max-attempts:3}",
-            backoff = @Backoff(
-                    delayExpression = "${cce.collector.retry.backoff-ms:1000}",
-                    multiplier = 2.0
-            )
+            includes = CollectorForwardingException.class,
+            excludes = CollectorClientException.class,
+            maxRetriesString = "#{${cce.collector.retry.max-attempts:3} - 1}",
+            delayString = "${cce.collector.retry.backoff-ms:1000}",
+            multiplier = 2.0,
+            maxDelay = 30_000
     )
     public CollectorResponse forward(CloudEventDto event) {
         String eventsPath = collectorProperties.eventsPath();
@@ -164,13 +173,12 @@ public class CollectorForwardingService {
     }
 
     /**
-     * Recovery method invoked after all retry attempts are exhausted.
+     * Called by the caller after all retry attempts are exhausted.
      *
      * @param ex    the last {@link CollectorForwardingException}
      * @param event the CloudEvent that failed to forward
      * @return never returns — always re-throws
      */
-    @Recover
     public CollectorResponse recover(CollectorForwardingException ex, CloudEventDto event) {
         log.error("All retry attempts exhausted for CloudEvent id={} — {}",
                 event != null ? event.getId() : "unknown", ex.getMessage());
@@ -180,10 +188,9 @@ public class CollectorForwardingService {
     }
 
     /**
-     * Recovery method for non-retryable client errors.
+     * Called by the caller for a non-retryable client error (4xx).
      * Re-throws the original exception so it propagates to the error handler.
      */
-    @Recover
     public CollectorResponse recover(CollectorClientException ex, CloudEventDto event) {
         log.warn("Non-retryable client error for CloudEvent id={} — {}",
                 event != null ? event.getId() : "unknown", ex.getMessage());

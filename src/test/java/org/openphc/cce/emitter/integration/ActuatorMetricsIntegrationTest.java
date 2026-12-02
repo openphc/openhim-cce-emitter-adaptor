@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,18 +31,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Integration tests for Actuator endpoints and Micrometer metrics.
  *
- * <p>Uses {@link TestRestTemplate} (real HTTP) instead of MockMvc so that
+ * <p>Uses {@link RestTestClient} (real HTTP) instead of MockMvc so that
  * Actuator Prometheus endpoint (which registers outside the main DispatcherServlet)
  * is reachable.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @ActiveProfiles("integration")
 class ActuatorMetricsIntegrationTest {
 
     private static WireMockServer collectorMock;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restClient;
 
     @BeforeAll
     static void startWireMock() {
@@ -91,8 +92,7 @@ class ActuatorMetricsIntegrationTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-OpenHIM-ClientID", "ebuzima-emr-client");
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
-                "/inbound", new HttpEntity<>(encounterJson, headers), String.class);
+        ResponseEntity<String> response = HttpCalls.post(restClient, "/inbound", encounterJson, headers);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
     }
 
@@ -105,7 +105,7 @@ class ActuatorMetricsIntegrationTest {
         @Test
         @DisplayName("GET /actuator/health returns UP")
         void healthEndpoint() {
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/health", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/health");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("\"status\":\"UP\"");
         }
@@ -113,7 +113,7 @@ class ActuatorMetricsIntegrationTest {
         @Test
         @DisplayName("GET /actuator/health/liveness returns UP")
         void livenessProbe() {
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/health/liveness", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/health/liveness");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("\"status\":\"UP\"");
         }
@@ -121,7 +121,7 @@ class ActuatorMetricsIntegrationTest {
         @Test
         @DisplayName("GET /actuator/health/readiness returns UP")
         void readinessProbe() {
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/health/readiness", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/health/readiness");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("\"status\":\"UP\"");
         }
@@ -136,7 +136,7 @@ class ActuatorMetricsIntegrationTest {
         @Test
         @DisplayName("GET /actuator/prometheus returns metric output")
         void prometheusEndpoint() {
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/prometheus", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/prometheus");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody())
                     .contains("jvm_memory")
@@ -155,7 +155,7 @@ class ActuatorMetricsIntegrationTest {
         void eventsReceivedCounter() throws Exception {
             postEncounterToInbound();
 
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/prometheus", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/prometheus");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("cce_emitter_events_received");
         }
@@ -165,7 +165,7 @@ class ActuatorMetricsIntegrationTest {
         void eventsForwardedCounter() throws Exception {
             postEncounterToInbound();
 
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/prometheus", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/prometheus");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("cce_emitter_events_forwarded");
         }
@@ -175,7 +175,7 @@ class ActuatorMetricsIntegrationTest {
         void collectorLatencyTimer() throws Exception {
             postEncounterToInbound();
 
-            ResponseEntity<String> response = restTemplate.getForEntity("/actuator/prometheus", String.class);
+            ResponseEntity<String> response = HttpCalls.get(restClient, "/actuator/prometheus");
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("cce_emitter_collector_latency");
         }

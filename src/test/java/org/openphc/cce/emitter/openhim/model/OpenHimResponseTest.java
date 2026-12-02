@@ -1,7 +1,8 @@
 package org.openphc.cce.emitter.openhim.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class OpenHimResponseTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     @Nested
     @DisplayName("OpenHimResponse serialization")
@@ -35,7 +36,7 @@ class OpenHimResponseTest {
             JsonNode node = objectMapper.readTree(json);
 
             assertThat(node.has("x-mediator-urn")).isTrue();
-            assertThat(node.get("x-mediator-urn").asText()).isEqualTo("urn:mediator:cce-emitter-adaptor");
+            assertThat(node.get("x-mediator-urn").asString()).isEqualTo("urn:mediator:cce-emitter-adaptor");
             assertThat(node.has("mediatorUrn")).isFalse();
         }
 
@@ -57,13 +58,13 @@ class OpenHimResponseTest {
             String json = objectMapper.writeValueAsString(response);
             JsonNode node = objectMapper.readTree(json);
 
-            assertThat(node.get("status").asText()).isEqualTo("Successful");
+            assertThat(node.get("status").asString()).isEqualTo("Successful");
             assertThat(node.get("response").get("status").asInt()).isEqualTo(202);
-            assertThat(node.get("response").get("headers").get("Content-Type").asText())
+            assertThat(node.get("response").get("headers").get("Content-Type").asString())
                     .isEqualTo("application/json");
-            assertThat(node.get("response").get("body").asText())
+            assertThat(node.get("response").get("body").asString())
                     .isEqualTo("{\"eventId\":\"evt-001\"}");
-            assertThat(node.get("response").get("timestamp").asText())
+            assertThat(node.get("response").get("timestamp").asString())
                     .isEqualTo("2026-02-25T08:00:00Z");
             assertThat(node.get("orchestrations").isArray()).isTrue();
             assertThat(node.get("orchestrations")).isEmpty();
@@ -99,7 +100,7 @@ class OpenHimResponseTest {
             String json = objectMapper.writeValueAsString(response);
             JsonNode node = objectMapper.readTree(json);
 
-            assertThat(node.get("status").asText()).isEqualTo("Failed");
+            assertThat(node.get("status").asString()).isEqualTo("Failed");
             assertThat(node.get("response").get("status").asInt()).isEqualTo(502);
         }
 
@@ -155,14 +156,14 @@ class OpenHimResponseTest {
             String json = objectMapper.writeValueAsString(orchestration);
             JsonNode node = objectMapper.readTree(json);
 
-            assertThat(node.get("name").asText()).isEqualTo("Forward to CCE Collector");
-            assertThat(node.get("request").get("method").asText()).isEqualTo("POST");
-            assertThat(node.get("request").get("path").asText()).isEqualTo("/v1/events");
-            assertThat(node.get("request").get("body").asText()).isEqualTo("{\"type\":\"Encounter\"}");
-            assertThat(node.get("request").get("headers").get("Content-Type").asText())
+            assertThat(node.get("name").asString()).isEqualTo("Forward to CCE Collector");
+            assertThat(node.get("request").get("method").asString()).isEqualTo("POST");
+            assertThat(node.get("request").get("path").asString()).isEqualTo("/v1/events");
+            assertThat(node.get("request").get("body").asString()).isEqualTo("{\"type\":\"Encounter\"}");
+            assertThat(node.get("request").get("headers").get("Content-Type").asString())
                     .isEqualTo("application/json");
             assertThat(node.get("response").get("status").asInt()).isEqualTo(202);
-            assertThat(node.get("response").get("body").asText())
+            assertThat(node.get("response").get("body").asString())
                     .contains("accepted");
         }
 
@@ -197,7 +198,7 @@ class OpenHimResponseTest {
             JsonNode node = objectMapper.readTree(json);
 
             assertThat(node.get("orchestrations").size()).isEqualTo(1);
-            assertThat(node.get("orchestrations").get(0).get("name").asText())
+            assertThat(node.get("orchestrations").get(0).get("name").asString())
                     .isEqualTo("Forward to CCE Collector");
         }
     }
@@ -230,9 +231,9 @@ class OpenHimResponseTest {
             String json = objectMapper.writeValueAsString(descriptor);
             JsonNode node = objectMapper.readTree(json);
 
-            assertThat(node.get("urn").asText()).isEqualTo("urn:mediator:cce-emitter-adaptor");
-            assertThat(node.get("version").asText()).isEqualTo("1.0.0");
-            assertThat(node.get("name").asText()).isEqualTo("CCE Emitter Adaptor");
+            assertThat(node.get("urn").asString()).isEqualTo("urn:mediator:cce-emitter-adaptor");
+            assertThat(node.get("version").asString()).isEqualTo("1.0.0");
+            assertThat(node.get("name").asString()).isEqualTo("CCE Emitter Adaptor");
             assertThat(node.get("defaultChannelConfig").isArray()).isTrue();
             assertThat(node.get("defaultChannelConfig")).isEmpty();
             assertThat(node.get("endpoints").size()).isEqualTo(1);
