@@ -1,11 +1,11 @@
-name: Java CI and GHCR Push (release-1.1.0)
+name: Java CI and GHCR Push (release-2.1.0)
 
 on:
-  # Builds and pushes an image when release-1.1.0 changes. Tags are scoped to the branch
-  # (release-1.1.0-v1, release-1.1.0-v2, ... and release-1.1.0-latest), so the images other branches push
+  # Builds and pushes an image when release-2.1.0 changes. Tags are scoped to the branch
+  # (release-2.1.0-v1, release-2.1.0-v2, ... and release-2.1.0-latest), so the images other branches push
   # under vN and latest stay as they are. No deploy is triggered.
   push:
-    branches: [ "release-1.1.0" ]
+    branches: [ "release-2.1.0" ]
   workflow_dispatch:
 
 permissions:
@@ -14,9 +14,9 @@ permissions:
 
 env:
   IMAGE_URI: ghcr.io/${{ github.repository }}
-  # Branch-scoped incremental release tags: release-1.1.0-v1, release-1.1.0-v2, ...
-  VERSION_TAG_PREFIX: release-1.1.0-v
-  LATEST_TAG: release-1.1.0-latest
+  # Branch-scoped incremental release tags: release-2.1.0-v1, release-2.1.0-v2, ...
+  VERSION_TAG_PREFIX: release-2.1.0-v
+  LATEST_TAG: release-2.1.0-latest
 
 jobs:
   build:
