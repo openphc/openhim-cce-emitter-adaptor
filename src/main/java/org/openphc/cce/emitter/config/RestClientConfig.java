@@ -21,10 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestClient;
-
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Configures {@link RestClient} beans for outbound HTTP communication.
@@ -39,15 +36,6 @@ import tools.jackson.databind.json.JsonMapper;
 public class RestClientConfig {
 
     private static final Logger log = LoggerFactory.getLogger(RestClientConfig.class);
-
-    private final JsonMapper jsonMapper;
-
-    /**
-     * @param jsonMapper Spring Boot's JSON mapper (Jackson 3's defaults)
-     */
-    public RestClientConfig(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper;
-    }
 
     /**
      * Creates a {@link RestClient} for forwarding CloudEvents to the CCE Collector.
@@ -79,7 +67,7 @@ public class RestClientConfig {
             return execution.execute(request, body);
         };
 
-        return newBuilder(jsonMapper)
+        return RestClient.builder()
                 .baseUrl(properties.url())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory)
@@ -104,14 +92,14 @@ public class RestClientConfig {
     public RestClient coreApiRestClient(OpenHimProperties properties) {
         SimpleClientHttpRequestFactory requestFactory = createTrustAllRequestFactory();
 
-        RestClient.Builder builder = newBuilder(jsonMapper)
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl(properties.core().apiUrl())
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .requestFactory(requestFactory);
 
         if (properties.core().isTokenAuth()) {
             log.info("OpenHIM Core API auth: token (challenge-response)");
-            RestClient authRestClient = newBuilder(jsonMapper)
+            RestClient authRestClient = RestClient.builder()
                     .baseUrl(properties.core().apiUrl())
                     .requestFactory(requestFactory)
                     .build();
@@ -125,28 +113,6 @@ public class RestClientConfig {
         }
 
         return builder.build();
-    }
-
-    /**
-     * A {@link RestClient.Builder} whose JSON converter uses Spring Boot's mapper.
-     *
-     * <p>Using Boot's mapper means the clients write and read JSON the same way as the rest of the
-     * service, with any {@code spring.jackson.*} settings applied. It uses Jackson 3's defaults:
-     * <ul>
-     *   <li>fields of a plain class are sorted A-Z (records, all-fields constructors and
-     *       {@code @JsonPropertyOrder} keep their order);</li>
-     *   <li>a {@code null} for a number or true/false field is rejected on read;</li>
-     *   <li>extra content after the JSON is rejected on read.</li>
-     * </ul>
-     *
-     * <p>{@code registerDefaults()} is needed: without it only the JSON converter is registered, and a
-     * {@code String} body would be sent as a quoted JSON string. {@code withJsonConverter} (not
-     * {@code addCustomConverter}) keeps the String converter ahead of the JSON one.
-     */
-    static RestClient.Builder newBuilder(JsonMapper jsonMapper) {
-        return RestClient.builder()
-                .configureMessageConverters(converters -> converters.registerDefaults()
-                        .withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper)));
     }
 
     /**
