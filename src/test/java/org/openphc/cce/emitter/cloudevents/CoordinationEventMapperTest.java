@@ -1,12 +1,13 @@
 package org.openphc.cce.emitter.cloudevents;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openphc.cce.emitter.beckn.BecknTestSupport.SELF_ID;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import org.openphc.cce.emitter.model.beckn.CoordinationEvent;
 /** CloudEvent → the extended sygnal:CoordinationEvent of profile v3.0, spec §5.2. */
 class CoordinationEventMapperTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final CoordinationEventMapper eventMapper =
             new CoordinationEventMapper(BecknTestSupport.properties(true, "c", List.of()));
 
@@ -72,10 +73,10 @@ class CoordinationEventMapperTest {
                   "resource": { "resourceType": "Encounter", "id": "e1" }
                 }
                 """));
-        assertThat(json.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+        assertThat(json.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                 "granularity", "from", "occurredAt", "patientId", "fhirVersion", "facilityId", "sourceEventId",
                 "resource");
-        assertThat(json.path("from").fieldNames()).toIterable().containsExactly("id", "role");
+        assertThat(json.path("from").propertyNames()).containsExactly("id", "role");
         assertThat(json.path("revision").isInt()).isTrue();
     }
 
@@ -84,7 +85,7 @@ class CoordinationEventMapperTest {
     void optionalFieldsLeftOut() throws Exception {
         for (String blank : new String[] {null, "", "  "}) {
             JsonNode json = mapper.valueToTree(eventMapper.toCoordinationEvent(event(blank, blank)));
-            assertThat(json.fieldNames()).toIterable().containsExactly("@type", "id", "revision", "eventType",
+            assertThat(json.propertyNames()).containsExactly("@type", "id", "revision", "eventType",
                     "granularity", "from", "occurredAt", "patientId", "fhirVersion", "resource");
             assertThat(json.toString()).doesNotContain("null", "\"\"");
         }

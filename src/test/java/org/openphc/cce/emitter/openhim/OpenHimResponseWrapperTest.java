@@ -1,8 +1,9 @@
 package org.openphc.cce.emitter.openhim;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.NullNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.NullNode;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OpenHimResponseWrapperTest {
 
     private OpenHimResponseWrapper wrapper;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     /** Helper to convert a Map to JsonNode for test convenience. */
     private JsonNode toNode(Map<String, ?> map) {
@@ -154,7 +155,7 @@ class OpenHimResponseWrapperTest {
         void shouldWrap422AsFailed() {
             OpenHimResponse response = wrapper.wrap(
                     toNode(Map.of("error", "FHIR mapping error")),
-                    HttpStatus.UNPROCESSABLE_ENTITY,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
                     List.of());
 
             assertThat(response.getStatus()).isEqualTo("Failed");

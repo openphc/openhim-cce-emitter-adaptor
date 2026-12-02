@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
  * Unit tests for {@link CollectorForwardingService}.
  *
  * <p>Tests the forwarding logic with a mocked {@link RestClient}.
- * Does NOT test Spring Retry itself (that requires {@code @SpringBootTest}).
+ * Does NOT test {@code @Retryable} itself (that requires {@code @SpringBootTest}).
  */
 @ExtendWith(MockitoExtension.class)
 class CollectorForwardingServiceTest {
@@ -178,7 +178,7 @@ class CollectorForwardingServiceTest {
             stubRestClientChain();
             when(requestBodySpec.retrieve()).thenThrow(
                     HttpClientErrorException.create(
-                            HttpStatus.UNPROCESSABLE_ENTITY,
+                            HttpStatus.UNPROCESSABLE_CONTENT,
                             "Unprocessable",
                             HttpHeaders.EMPTY,
                             "{}".getBytes(StandardCharsets.UTF_8),

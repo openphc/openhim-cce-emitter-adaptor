@@ -3,7 +3,7 @@ package org.openphc.cce.emitter.model.beckn;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * One {@code sygnal:CoordinationEvent}, as CCE's profile of Sygnal extends it: the single entry of

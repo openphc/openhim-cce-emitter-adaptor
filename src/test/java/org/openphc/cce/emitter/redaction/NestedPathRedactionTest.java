@@ -1,7 +1,8 @@
 package org.openphc.cce.emitter.redaction;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.search.RequiredSearch;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  */
 class NestedPathRedactionTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     private SimpleMeterRegistry registry = new SimpleMeterRegistry();
 
@@ -76,8 +77,8 @@ class NestedPathRedactionTest {
             assertThat(out.toString()).doesNotContain("Anaphylaxis", "Rash");
             assertThat(out.path("reaction")).hasSize(2);
             // Non-clinical siblings inside the same array elements are untouched
-            assertThat(out.path("reaction").get(0).path("onset").asText()).isEqualTo("2026-01-02");
-            assertThat(out.path("reaction").get(1).path("onset").asText()).isEqualTo("2026-03-04");
+            assertThat(out.path("reaction").get(0).path("onset").asString()).isEqualTo("2026-01-02");
+            assertThat(out.path("reaction").get(1).path("onset").asString()).isEqualTo("2026-03-04");
         }
 
         @Test
@@ -92,7 +93,7 @@ class NestedPathRedactionTest {
                     """));
 
             assertThat(out.toString()).doesNotContain("Anaphylaxis");
-            assertThat(out.path("reaction").path("onset").asText()).isEqualTo("2026-01-02");
+            assertThat(out.path("reaction").path("onset").asString()).isEqualTo("2026-01-02");
         }
 
         @Test
@@ -190,7 +191,7 @@ class NestedPathRedactionTest {
 
             assertThat(out.path("hospitalization").has("dischargeDisposition")).isFalse();
             // hospitalization itself survives — origin is the facility source
-            assertThat(out.path("hospitalization").path("origin").path("reference").asText())
+            assertThat(out.path("hospitalization").path("origin").path("reference").asString())
                     .isEqualTo("Location/42");
         }
 
@@ -216,7 +217,7 @@ class NestedPathRedactionTest {
 
             assertThat(out.path("subject").has("display")).as("all-types path").isFalse();
             assertThat(out.path("hospitalization").has("dischargeDisposition")).as("type path").isFalse();
-            assertThat(out.path("subject").path("reference").asText()).isEqualTo("Patient/1");
+            assertThat(out.path("subject").path("reference").asString()).isEqualTo("Patient/1");
         }
 
         @Test
@@ -256,7 +257,7 @@ class NestedPathRedactionTest {
                     {"resourceType": "Observation", "lonely": "gone", "status": "final"}"""));
 
             assertThat(out.has("lonely")).isFalse();
-            assertThat(out.path("status").asText()).isEqualTo("final");
+            assertThat(out.path("status").asString()).isEqualTo("final");
         }
 
         @Test

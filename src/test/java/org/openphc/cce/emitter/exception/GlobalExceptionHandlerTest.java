@@ -24,7 +24,7 @@ class GlobalExceptionHandlerTest {
 
         ResponseEntity<Map<String, Object>> response = handler.handleFhirMappingException(ex);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertErrorBody(response, "FHIR_MAPPING_ERROR", "Invalid FHIR resource structure");
     }
 
@@ -54,7 +54,7 @@ class GlobalExceptionHandlerTest {
 
         ResponseEntity<Map<String, Object>> response = handler.handleCollectorClientException(ex);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertErrorBody(response, "COLLECTOR_CLIENT_ERROR", "Validation failed: missing type field");
     }
 

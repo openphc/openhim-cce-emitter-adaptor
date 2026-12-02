@@ -1,8 +1,8 @@
 package org.openphc.cce.emitter.cloudevents;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.openphc.cce.emitter.exception.FhirMappingException;
 import org.openphc.cce.emitter.model.CloudEventDto;
@@ -87,7 +87,7 @@ public class CloudEventEnvelopeBuilder {
     private JsonNode parseToJsonNode(String fhirJson) {
         try {
             return objectMapper.readTree(fhirJson);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new FhirMappingException("Failed to parse FHIR JSON for CloudEvent data field: " + e.getMessage(), e);
         }
     }

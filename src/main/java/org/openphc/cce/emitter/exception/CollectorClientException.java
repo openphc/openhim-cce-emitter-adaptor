@@ -5,7 +5,7 @@ package org.openphc.cce.emitter.exception;
  * error (4xx status code).
  *
  * <p>This exception is explicitly excluded from retry via
- * {@code @Retryable(noRetryFor = CollectorClientException.class)}.
+ * {@code @Retryable(excludes = CollectorClientException.class)}.
  * The original Collector status code and message are preserved for
  * inclusion in the error response.
  */

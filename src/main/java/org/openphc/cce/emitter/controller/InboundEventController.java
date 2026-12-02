@@ -1,7 +1,7 @@
 package org.openphc.cce.emitter.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -66,13 +66,13 @@ public class InboundEventController {
      * @param headers HTTP request headers
      * @param request the servlet request (for path extraction)
      * @return OpenHIM envelope response with 202 on success, 200 on silent ignore
-     * @throws JsonProcessingException if JSON serialization fails
+     * @throws JacksonException if JSON serialization fails
      */
     @PostMapping
     public ResponseEntity<String> handleInbound(
             @RequestBody(required = false) String body,
             @RequestHeader Map<String, String> headers,
-            HttpServletRequest request) throws JsonProcessingException {
+            HttpServletRequest request) throws JacksonException {
 
         log.debug("Inbound request received: path={}, contentLength={}",
                 request.getRequestURI(), body != null ? body.length() : 0);
@@ -95,7 +95,7 @@ public class InboundEventController {
      */
     @RequestMapping(method = {RequestMethod.GET, RequestMethod.PUT, RequestMethod.DELETE,
             RequestMethod.PATCH, RequestMethod.HEAD, RequestMethod.OPTIONS})
-    public ResponseEntity<String> handleNonPost(HttpServletRequest request) throws JsonProcessingException {
+    public ResponseEntity<String> handleNonPost(HttpServletRequest request) throws JacksonException {
 
         log.debug("Ignoring non-POST request: method={}, path={}",
                 request.getMethod(), request.getRequestURI());

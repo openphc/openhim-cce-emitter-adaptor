@@ -1,6 +1,6 @@
 package org.openphc.cce.emitter.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import org.openphc.cce.emitter.model.beckn.BecknAck;
 import org.openphc.cce.emitter.service.BecknInboundService;

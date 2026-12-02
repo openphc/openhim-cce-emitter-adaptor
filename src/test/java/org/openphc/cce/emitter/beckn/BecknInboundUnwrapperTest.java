@@ -1,5 +1,6 @@
 package org.openphc.cce.emitter.beckn;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
@@ -7,8 +8,8 @@ import static org.openphc.cce.emitter.beckn.BecknTestSupport.*;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import org.springframework.http.HttpStatus;
 /** The checks of spec §3.1 and the headers of §3.2. */
 class BecknInboundUnwrapperTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final BecknInboundUnwrapper unwrapper =
             new BecknInboundUnwrapper(properties(true, "cce-beckn-endpoint", List.of(openmrsSubscriber())));
 

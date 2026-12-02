@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **CCE Emitter Adaptor** is a generic [OpenHIM mediator](https://openhim.org/) built as a standard **Spring Boot 3.x** application. It is configurable for different source systems — currently configured for **eBUZIMA EMR**. It receives FHIR R4 resource payloads via OpenHIM Core (secondary route), wraps them in CloudEvents v1.0 envelopes, and forwards them to the CCE Collector. The input is any valid individual FHIR resource (e.g., Encounter, Observation). Bundle resources are silently ignored (out of scope for v1.0).
+The **CCE Emitter Adaptor** is a generic [OpenHIM mediator](https://openhim.org/) built as a standard **Spring Boot 4.x** application. It is configurable for different source systems — currently configured for **eBUZIMA EMR**. It receives FHIR R4 resource payloads via OpenHIM Core (secondary route), wraps them in CloudEvents v1.0 envelopes, and forwards them to the CCE Collector. The input is any valid individual FHIR resource (e.g., Encounter, Observation). Bundle resources are silently ignored (out of scope for v1.0).
 
 Clinical findings are **removed before the event is forwarded**: CCE records *that* a clinical step happened, for which patient, at which facility and when — not *what the finding was*. See [Data Dictionary §3.6](docs/data-dictionary.md) for the exact fields and rationale.
 
@@ -17,12 +17,13 @@ On branch `sygnal-actions` the adaptor can also act as the HIE's Sygnal bridge t
 | Technology | Version | Purpose |
 |-----------|---------|---------|
 | Java | 21 LTS | Runtime |
-| Spring Boot | 3.4.x | Application framework |
-| Gradle | 8.x (Kotlin DSL) | Build tool |
-| HAPI FHIR | 7.4.0 | FHIR R4 parsing & construction |
-| Spring Retry | — | Retry with exponential backoff |
+| Spring Boot | 4.2.x | Application framework |
+| Gradle | 9.x (Kotlin DSL) | Build tool |
+| HAPI FHIR | 9.0.0 | FHIR R4 parsing & construction |
+| Spring Framework `@Retryable` | 7.1.x (built in) | Retry with exponential backoff |
+| Jackson | 3.x | JSON, with Jackson 3's defaults (see [Architecture §4](docs/architecture-overview.md)) |
 | Micrometer + Prometheus | — | Metrics & monitoring |
-| WireMock | 3.9.x | Integration test stubs |
+| WireMock | 3.13.x | Integration test stubs |
 
 ## Quick Start
 

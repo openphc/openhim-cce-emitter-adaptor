@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FhirMappingException.class)
     public ResponseEntity<Map<String, Object>> handleFhirMappingException(FhirMappingException ex) {
         log.warn("FHIR mapping error: {}", ex.getMessage());
-        return buildErrorResponse(HttpStatus.UNPROCESSABLE_ENTITY, "FHIR_MAPPING_ERROR", ex.getMessage());
+        return buildErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, "FHIR_MAPPING_ERROR", ex.getMessage());
     }
 
     @ExceptionHandler(PatientIdNotFoundException.class)

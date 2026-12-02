@@ -1,8 +1,9 @@
 package org.openphc.cce.emitter.service;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,7 @@ import org.springframework.http.HttpStatus;
 /** The channel answer → HMIS answer table of spec §3.3. */
 class ChannelAnswerMapperTest {
 
-    private final ChannelAnswerMapper mapper = new ChannelAnswerMapper(new ObjectMapper());
+    private final ChannelAnswerMapper mapper = new ChannelAnswerMapper(JsonMapper.builder().build());
 
     private BecknAnswer map(int status, String body) {
         return mapper.map(HttpAnswer.of(status, "application/json", body));

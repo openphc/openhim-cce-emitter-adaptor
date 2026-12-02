@@ -1,7 +1,7 @@
 package org.openphc.cce.emitter.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -51,9 +51,9 @@ public class BecknInboundService {
 
     public ResponseEntity<BecknAck> handle(JsonNode body) {
         JsonNode context = body.path("context");
-        String messageId = context.path("messageId").asText("");
-        String transactionId = context.path("transactionId").asText("");
-        String senderId = context.path("senderId").asText("");
+        String messageId = context.path("messageId").asString("");
+        String transactionId = context.path("transactionId").asString("");
+        String senderId = context.path("senderId").asString("");
         MDC.put("becknMessageId", messageId);
         MDC.put("becknTransactionId", transactionId);
         MDC.put("becknAction", ACTION);
@@ -84,7 +84,7 @@ public class BecknInboundService {
 
     private BecknAnswer answer(JsonNode body, JsonNode context) {
         try {
-            String claimed = context.path("action").asText("");
+            String claimed = context.path("action").asString("");
             if (!ACTION.equals(claimed)) {
                 throw BecknNackException.badRequest(ErrorCodes.CTX_ACTION_MISMATCH,
                         "context.action is '" + claimed + "', but this endpoint takes '" + ACTION + "'");
@@ -99,7 +99,7 @@ public class BecknInboundService {
         UnwrappedEvent event = unwrapper.unwrap(body);
         log.info("Sygnal report received: senderId={} transactionId={} messageId={} eventId={} resourceType={}",
                 event.subscriber().subscriberId(), event.transactionId(), event.messageId(),
-                event.eventId(), event.resource().path("resourceType").asText());
+                event.eventId(), event.resource().path("resourceType").asString());
 
         HttpAnswer channelAnswer = channel.post(event.resource(), event.headers());
         BecknAnswer answer = answerMapper.map(channelAnswer);

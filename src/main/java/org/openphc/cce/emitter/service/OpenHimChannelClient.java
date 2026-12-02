@@ -3,8 +3,8 @@ package org.openphc.cce.emitter.service;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -87,7 +87,7 @@ public class OpenHimChannelClient {
                 return answer;
             }
             JsonNode inner = response.path("body");
-            String innerBody = inner.isTextual() ? inner.asText() : inner.isMissingNode() || inner.isNull() ? "" : inner.toString();
+            String innerBody = inner.isString() ? inner.asString() : inner.isMissingNode() || inner.isNull() ? "" : inner.toString();
             return HttpAnswer.of(response.path("status").asInt(), MediaType.APPLICATION_JSON_VALUE, innerBody);
         } catch (Exception e) {
             return answer;

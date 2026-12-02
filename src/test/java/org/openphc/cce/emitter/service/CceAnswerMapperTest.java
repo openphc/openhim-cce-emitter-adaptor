@@ -1,8 +1,9 @@
 package org.openphc.cce.emitter.service;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,7 +14,7 @@ import org.openphc.cce.emitter.model.beckn.HttpAnswer;
 /** CCE's answer to a sygnal/event/report, spec §5.4. */
 class CceAnswerMapperTest {
 
-    private final CceAnswerMapper mapper = new CceAnswerMapper(new ObjectMapper());
+    private final CceAnswerMapper mapper = new CceAnswerMapper(JsonMapper.builder().build());
 
     private static String nack(String code, String text) {
         return "{\"message\":{\"status\":\"NACK\",\"messageId\":\"m\",\"error\":{\"code\":\"" + code
