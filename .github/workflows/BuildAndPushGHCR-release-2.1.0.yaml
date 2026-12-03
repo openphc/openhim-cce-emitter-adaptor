@@ -95,7 +95,7 @@ jobs:
             /repos/openphc/deploy-scripts/actions/workflows/deploy.yml/dispatches \
             --input - <<'JSON'
           {
-            "ref": "main",
+            "ref": "release-2.1.0",
             "inputs": { "target_env": "dev", "service": "${{ github.event.repository.name }}" }
           }
           JSON
