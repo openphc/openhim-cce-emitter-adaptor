@@ -3,7 +3,8 @@ name: Java CI and GHCR Push (release-2.1.0)
 on:
   # Builds and pushes an image when release-2.1.0 changes. Tags are scoped to the branch
   # (release-2.1.0-v1, release-2.1.0-v2, ... and release-2.1.0-latest), so the images other branches push
-  # under vN and latest stay as they are. No deploy is triggered.
+  # under vN and latest stay as they are. Then this service is rolled on DEV
+  # (trigger-deploy below).
   push:
     branches: [ "release-2.1.0" ]
   workflow_dispatch:
@@ -78,3 +79,23 @@ jobs:
         VERSION_TAG="${{ steps.version.outputs.version_tag }}"
         docker push ${IMAGE_URI}:${VERSION_TAG}
         docker push ${IMAGE_URI}:${LATEST_TAG}
+
+  # Rolls this service on DEV (openphc/deploy-scripts deploy.yml: an image-only rollout of the k3s deployment, which
+  # pulls the release-2.1.0-latest just pushed).
+  trigger-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release-2.1.0' && success()
+    env:
+      GH_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+    steps:
+      - name: Trigger deploy-scripts workflow_dispatch
+        run: |
+          gh api --method POST \
+            /repos/openphc/deploy-scripts/actions/workflows/deploy.yml/dispatches \
+            --input - <<'JSON'
+          {
+            "ref": "main",
+            "inputs": { "target_env": "dev", "service": "${{ github.event.repository.name }}" }
+          }
+          JSON
