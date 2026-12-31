@@ -18,8 +18,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
@@ -46,6 +48,7 @@ public class RestClientConfig {
      *   <li>JSON content type default header</li>
      *   <li>Connect + read timeout from {@link CollectorProperties#timeout()}</li>
      *   <li>Dynamic Bearer token via {@link CollectorTokenService} (OAuth2 or static fallback)</li>
+     *   <li>On a 401, one retry with a new token (OAuth2 only)</li>
      * </ul>
      *
      * @param properties   Collector configuration properties
@@ -61,9 +64,31 @@ public class RestClientConfig {
 
         ClientHttpRequestInterceptor authInterceptor = (request, body, execution) -> {
             String token = tokenService.getToken();
-            if (token != null && !token.isBlank()) {
-                request.getHeaders().setBearerAuth(token);
+            if (token == null || token.isBlank()) {
+                return execution.execute(request, body);
             }
+
+            request.getHeaders().setBearerAuth(token);
+            ClientHttpResponse response = execution.execute(request, body);
+            if (response.getStatusCode().value() != HttpStatus.UNAUTHORIZED.value()) {
+                return response;
+            }
+
+            // The token can be rejected before it expires, e.g. when it was revoked.
+            // Get a new one and try once more.
+            String newToken;
+            try {
+                newToken = tokenService.refreshToken(token);
+            } catch (RuntimeException ex) {
+                response.close();
+                throw ex;
+            }
+            if (newToken == null) {
+                return response;
+            }
+            log.warn("Collector returned 401, retrying once with a new token");
+            response.close();
+            request.getHeaders().setBearerAuth(newToken);
             return execution.execute(request, body);
         };
 

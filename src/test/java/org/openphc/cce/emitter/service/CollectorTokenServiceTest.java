@@ -92,6 +92,46 @@ class CollectorTokenServiceTest {
     }
 
     @Nested
+    class RefreshToken {
+
+        private static final String NEW_TOKEN_JSON =
+                "{\"access_token\":\"new-456\",\"expires_in\":300,\"token_type\":\"Bearer\"}";
+
+        @Test
+        void refreshToken_whenCachedTokenWasRejected_fetchesNewToken() throws Exception {
+            CollectorTokenService service = serviceWith(oauthAuth());
+            HttpResponse<String> first = response(200, TOKEN_JSON);
+            HttpResponse<String> second = response(200, NEW_TOKEN_JSON);
+            doReturn(first, second).when(httpClient).send(any(HttpRequest.class), any());
+
+            String rejected = service.getToken();
+
+            assertThat(service.refreshToken(rejected)).isEqualTo("new-456");
+            assertThat(service.getToken()).isEqualTo("new-456");
+            verify(httpClient, times(2)).send(any(HttpRequest.class), any());
+        }
+
+        @Test
+        void refreshToken_whenTokenWasAlreadyReplaced_doesNotCallKeycloakAgain() throws Exception {
+            CollectorTokenService service = serviceWith(oauthAuth());
+            doReturn(response(200, TOKEN_JSON)).when(httpClient).send(any(HttpRequest.class), any());
+            service.getToken();
+
+            assertThat(service.refreshToken("older-token")).isEqualTo("abc-123");
+            verify(httpClient, times(1)).send(any(HttpRequest.class), any());
+        }
+
+        @Test
+        void refreshToken_whenStaticToken_returnsNull() throws Exception {
+            CollectorTokenService service = serviceWith(
+                    new CollectorProperties.AuthProperties("static-token", null, null, null, null));
+
+            assertThat(service.refreshToken("static-token")).isNull();
+            verify(httpClient, never()).send(any(), any());
+        }
+    }
+
+    @Nested
     class OAuth2Mode {
 
         @Test
