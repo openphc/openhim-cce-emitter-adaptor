@@ -64,6 +64,26 @@ public class CollectorTokenService {
         return getOAuth2Token();
     }
 
+    /**
+     * Returns a new token after the Collector rejected the given one with a 401.
+     *
+     * <p>If another thread already replaced the rejected token, the current token is returned,
+     * so Keycloak is called only once.
+     *
+     * @param rejectedToken the token the Collector rejected
+     * @return the token to retry with, or {@code null} if a static token is used
+     * @throws CollectorTokenException if token fetch fails
+     */
+    public synchronized String refreshToken(String rejectedToken) {
+        if (authProperties == null || !authProperties.isOAuth2Configured()) {
+            return null;
+        }
+        if (rejectedToken.equals(cachedToken)) {
+            cachedToken = null;
+        }
+        return getOAuth2Token();
+    }
+
     private synchronized String getOAuth2Token() {
         if (cachedToken != null && Instant.now().isBefore(tokenExpiry)) {
             return cachedToken;

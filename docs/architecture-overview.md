@@ -309,6 +309,7 @@ Errors are handled by `GlobalExceptionHandler` (`@ControllerAdvice`):
 | FHIR resource unparseable | Log + reject | 422 with `FHIR_MAPPING_ERROR` |
 | Patient UPID not extractable | Log + reject | 400 with `PATIENT_ID_NOT_FOUND` |
 | Collector returns 400 | Log + return error | 400 (non-retryable) |
+| Collector returns 401 | Get a new token and retry once (OAuth2 only) | 401 if it is rejected again |
 | Collector returns 422 | Log + return error | 422 (non-retryable) |
 | Collector returns 200 (duplicate) | Log + return success | 200 (idempotent) |
 | Collector returns 500 | Retry with backoff (max 3) | 500 if all retries exhausted |
